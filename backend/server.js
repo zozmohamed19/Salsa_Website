@@ -25,6 +25,8 @@ io.emit("newOrder",order);
 
 });
 
+console.log("admin connected");
+
 });
 
 
@@ -70,20 +72,11 @@ res.json(orders);
 });
 
 
-// socket connection
-io.on("connection",(socket)=>{
-console.log("admin connected");
+
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+  console.log(`server running on ${PORT}`);
 });
 
 
-server.listen(3000,()=>{
-console.log("server running on 3000");
-});
-
-app.get("/track/:code",(req,res)=>{
-
-const order = orders.find(o => o.code === req.params.code);
-
-res.json(order);
-
-});
