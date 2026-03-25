@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>صلصة | Salsa - طلب أونلاين</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="bg-gray-50">
+
+
+<!-- Welcome Screen -->
+
+<div id="welcomeScreen"
+class="fixed inset-0 z-[1000] bg-white flex items-center justify-center p-6 transition-opacity duration-500">
+
+<div class="max-w-md w-full text-center space-y-8">
+
+<h1 class="text-7xl font-black text-red-600 tracking-tighter animate-pulse">
+SALSA
+</h1>
+
+<div id="initialOptions" class="space-y-4">
+
+<p class="text-gray-500 text-xl font-bold">
+نورت "صلصة" لخدمات الطعام 🍕
+</p>
+
+<button onclick="openLogin()"
+class="w-full bg-[#ef4444] text-white py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-red-700 transition">
+
+تسجيل دخول
+
+</button>
+
+<button onclick="enterSite('زائر','')"
+class="w-full bg-[#facc15] text-black py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-yellow-500 transition">
+
+اطلب كزائر
+
+</button>
+
+</div>
+
+
+<!-- Login -->
+
+<div id="loginForm"
+class="hidden space-y-4 bg-gray-50 p-6 rounded-[2rem] border-2 border-red-50 shadow-inner">
+
+<h3 class="text-xl font-bold">بيانات العميل</h3>
+
+<input type="text" id="in_name"
+placeholder="الاسم بالكامل"
+class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
+
+<input type="tel" id="in_phone"
+placeholder="رقم الموبايل"
+class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
+
+
+<!-- NEW ADMIN PASSWORD -->
+
+<input type="password"
+id="in_pass"
+placeholder="الباسورد (لو ادمن)"
+class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
+
+
+<button onclick="submitLogin()"
+class="w-full bg-black text-white py-4 rounded-xl font-bold text-lg">
+
+يلا بينا
+
+</button>
+
+<button onclick="closeLogin()"
+class="text-gray-400 text-sm">
+
+رجوع
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- MAIN SITE -->
+
+<div id="mainSite" class="hidden">
+
+<header class="bg-white border-b sticky top-0 z-[100] shadow-sm p-4">
+
+<div class="container mx-auto flex justify-between items-center">
+
+<div class="flex items-center gap-3">
+
+<h1 class="text-3xl font-black text-red-600">
+SALSA
+</h1>
+
+<span id="userNameDisplay"
+class="bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-black border border-red-100 hidden">
+
+</span>
+
+</div>
+
+
+<div class="flex items-center gap-4">
+
+<button onclick="trackOrder()"
+class="text-blue-600 font-bold text-sm hover:underline">
+
+<i class="fas fa-search"></i>
+تتبع طلباتي
+
+</button>
+
+<button onclick="toggleCart()"
+class="relative bg-red-600 text-white w-12 h-12 rounded-full shadow-lg">
+
+<i class="fas fa-shopping-basket"></i>
+
+<span id="cart-count"
+class="absolute -top-2 -right-2 bg-yellow-400 text-black text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-white">
+
+0
+
+</span>
+
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+
+<nav id="cats"
+class="bg-white border-b flex gap-3 p-4 overflow-x-auto whitespace-nowrap"></nav>
+
+
+<main id="menu"
+class="container mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></main>
+
+
+
+<!-- ADMIN PANEL -->
+
+<div id="adminPanel"
+    class="hidden container mx-auto p-6">
+
+        <h2 class="text-3xl font-black mb-6 text-red-600">
+
+            لوحة تحكم الطلبات
+
+        </h2>
+
+    <div id="orders" class="space-y-4"></div>
+
+</div>
+
+<div id="adminAddProduct" class="p-6 bg-white rounded-xl shadow mt-6">
+    <h3 class="text-xl font-bold mb-4">إضافة منتج</h3>
+
+    <input id="p_name" placeholder="اسم المنتج"
+    class="border p-2 w-full mb-2 rounded">
+
+    <input id="p_price" placeholder="السعر"
+    type="number"
+    class="border p-2 w-full mb-2 rounded">
+
+    <input id="p_cat" placeholder="التصنيف"
+    class="border p-2 w-full mb-2 rounded">
+
+    <input id="p_img" placeholder="رابط الصورة"
+    class="border p-2 w-full mb-2 rounded">
+
+    <button onclick="addProduct()"
+    class="bg-red-600 text-white px-6 py-2 rounded">
+    إضافة
+    </button>
+</div>
+
+
+
+<footer class="p-10 text-center text-gray-400 border-t mt-10">
+
+<p>
+
+جميع الحقوق محفوظة لمطعم صلصة © 2026
+
+</p>
+
+</footer>
+
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer"
+class="fixed top-0 right-0 w-full md:w-[400px] h-full bg-white shadow-2xl z-[500] transform translate-x-full transition-transform duration-300 flex flex-col">
+
+    <div class="p-6 bg-red-600 text-white flex justify-between items-center">
+        <h2 class="text-2xl font-black">طلباتك</h2>
+
+        <button onclick="toggleCart()" class="text-3xl">
+            &times;
+        </button>
+    </div>
+
+    <div id="cartList"
+    class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+
+    <div id="cartForm"
+    class="hidden p-6 bg-gray-50 border-t space-y-4">
+
+        <input type="text" id="final_name"
+        placeholder="الاسم"
+        class="w-full p-3 rounded-xl border">
+
+        <input type="tel" id="final_phone"
+        placeholder="الموبايل"
+        class="w-full p-3 rounded-xl border">
+
+        <input type="text" id="final_addr"
+        placeholder="العنوان بالتفصيل"
+        class="w-full p-3 rounded-xl border">
+
+        <div class="flex justify-between text-xl font-black text-red-600 border-t pt-4">
+            <span>الإجمالي:</span>
+            <span><span id="final_total">0</span> ج.م</span>
+        </div>
+
+        <button onclick="finishOrder()"
+        class="w-full bg-[#25D366] text-white py-4 rounded-xl font-bold text-xl">
+
+        تأكيد الاوردر
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div class="track-box">
+
+<input type="text"
+id="track_code"
+placeholder="اكتب كود الطلب..."
+class="flex-1 p-4 bg-gray-100 rounded-2xl outline-none">
+
+<button onclick="trackOrder()"
+class="bg-red-600 text-white px-6 rounded-2xl font-bold">
+
+تتبع
+
+</button>
+
+</div>
+
+<div id="track_status"
+class="text-center text-lg font-bold text-red-600"></div>
+
+<button onclick="addToCart('${item.name}','${item.price}')"
+class="bg-red-600 text-white w-10 h-10 rounded-xl shadow-lg">
++
+</button>
+
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
