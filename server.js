@@ -12,7 +12,7 @@ const io = new Server(server, {
 });
 
 app.use(cors({
-    origin: "https://salsafood.netlify.app/"
+    origin: "https://salsa-three.vercel.app/"
 }));
 app.use(express.json());
 
