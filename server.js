@@ -6,14 +6,10 @@ const cors = require("cors");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-    cors: { 
-        origin: "https://salsa-three.vercel.app/" 
-    }
+    cors: { origin: "*" }
 });
 
-app.use(cors({
-    origin: "https://salsa-three.vercel.app/"
-}));
+app.use(cors());
 app.use(express.json());
 
 let orders = [];
@@ -109,8 +105,6 @@ io.on("connection", (socket) => {
    تشغيل السيرفر
 ======================= */
 
-const PORT = process.env.PORT || 3000;
-
-server.listen(PORT, () => {
-    console.log("Server running on port " + PORT);
+server.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
 });
