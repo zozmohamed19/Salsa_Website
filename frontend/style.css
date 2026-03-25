@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+body{font-family:'Cairo',sans-serif}
+
+.category-active{
+background:#e63946!important;
+color:white!important
+}
+
+.fade-out{
+opacity:0;
+pointer-events:none;
+transition:0.5s
+}
+
+
+/* كارت الطلبات في الادمن */
+
+.order-card{
+background:#ffffff;
+border-radius:14px;
+padding:16px;
+box-shadow:0 4px 15px rgba(0,0,0,0.08);
+transition:0.2s;
+cursor:pointer;
+border-left:5px solid #ef4444;
+}
+
+.order-card:hover{
+transform:translateY(-3px);
+box-shadow:0 8px 20px rgba(0,0,0,0.12);
+}
+
+
+/* كود الطلب */
+
+.order-code{
+font-weight:bold;
+color:#ef4444;
+font-size:18px;
+}
+
+
+/* حالة الطلب */
+
+.status{
+padding:4px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.status-new{
+background:#fee2e2;
+color:#b91c1c;
+}
+
+.status-cooking{
+background:#fef3c7;
+color:#92400e;
+}
+
+.status-delivery{
+background:#dbeafe;
+color:#1e40af;
+}
+
+.status-done{
+background:#dcfce7;
+color:#166534;
+}
+
+
+/* ازرار الادمن */
+
+.admin-btn{
+padding:6px 12px;
+border-radius:8px;
+font-size:13px;
+color:white;
+border:none;
+cursor:pointer;
+transition:0.2s;
+}
+
+.btn-cook{
+background:#f59e0b;
+}
+
+.btn-delivery{
+background:#3b82f6;
+}
+
+.btn-done{
+background:#22c55e;
+}
+
+.admin-btn:hover{
+opacity:0.85;
+}
+
+
+/* popup الطلب */
+
+.order-popup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:999;
+}
+
+.order-popup-content{
+background:white;
+padding:25px;
+border-radius:16px;
+width:400px;
+max-height:80vh;
+overflow:auto;
+animation:pop 0.3s ease;
+}
+
+@keyframes pop{
+from{
+transform:scale(0.8);
+opacity:0;
+}
+to{
+transform:scale(1);
+opacity:1;
+}
+}
+
+
+/* عداد الطلبات */
+
+.orders-badge{
+background:#ef4444;
+color:white;
+padding:3px 8px;
+border-radius:50px;
+font-size:12px;
+margin-left:6px;
+}
+
+
+/* صوت الطلب */
+
+.new-order-flash{
+animation:flash 0.7s infinite alternate;
+}
+
+@keyframes flash{
+from{background:#fff}
+to{background:#fee2e2}
+}
+
+
+/* تتبع الطلب */
+
+.track-box{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+max-width:400px;
+margin:auto;
+}
+
+.track-status{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.track-step{
+flex:1;
+text-align:center;
+font-size:13px;
+color:#9ca3af;
+}
+
+.track-step.active{
+color:#ef4444;
+font-weight:bold;
+}
+
+@keyframes fadeDown{
+from{
+opacity:0;
+transform:translateY(-20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.animate-fade{
+animation:fadeDown .3s ease;
+}
+
+@keyframes fade {
+from {
+opacity: 0;
+transform: translateY(-20px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.animate-fade {
+animation: fade 0.4s ease;
+}

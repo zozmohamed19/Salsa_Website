@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>SALSA Admin</title>
+
+<script>
+if(localStorage.getItem("admin") !== "true"){
+alert("غير مصرح لك بالدخول");
+window.location.href = "../login.html";
+}
+</script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+<script src="admin.js"></script>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="bg-gray-50 font-bold">
+
+<!-- Header -->
+
+<header class="bg-white shadow p-4 flex justify-between items-center">
+
+<h1 class="text-3xl font-black text-red-600">SALSA Admin</h1>
+
+<span class="text-gray-400">لوحة التحكم</span>
+
+</header>
+
+
+<div class="container mx-auto p-6 grid md:grid-cols-2 gap-6">
+
+<!-- ADD PRODUCT -->
+
+<div class="bg-white rounded-3xl shadow p-6">
+
+<h2 class="text-2xl font-black mb-4 text-red-600">
+إضافة منتج
+</h2>
+
+<div class="space-y-3">
+
+<input id="name"
+placeholder="اسم المنتج"
+class="w-full border p-3 rounded-xl">
+
+<input id="price"
+placeholder="السعر"
+class="w-full border p-3 rounded-xl">
+
+<select id="catSelect" class="w-full border p-3 rounded-xl" onchange="toggleNewCategory()">
+
+<option value="">اختر القسم</option>
+
+<option value="بيتزا">بيتزا</option>
+<option value="ساندوتشات">ساندوتشات</option>
+<option value="وجبات">وجبات</option>
+<option value="مشروبات">مشروبات</option>
+
+<option value="new">➕ إضافة قسم جديد</option>
+
+</select>
+
+<input id="newCat"
+placeholder="اكتب اسم القسم الجديد"
+class="w-full border p-3 rounded-xl mt-2 hidden">
+
+<input id="img"
+placeholder="رابط الصورة"
+class="w-full border p-3 rounded-xl">
+
+<button onclick="addProduct()"
+class="w-full bg-red-600 text-white py-3 rounded-xl hover:bg-red-700">
+
+إضافة المنتج
+
+</button>
+
+</div>
+
+</div>
+
+
+<!-- PRODUCTS -->
+
+<div class="bg-white rounded-3xl shadow p-6">
+
+<h2 class="text-2xl font-black mb-4 text-red-600">
+المنتجات
+</h2>
+
+<div id="products"
+class="space-y-3 max-h-[400px] overflow-y-auto">
+
+</div>
+
+</div>
+
+
+</div>
+
+
+<!-- ORDERS -->
+
+<div class="container mx-auto p-6">
+
+<div class="bg-white rounded-3xl shadow p-6">
+
+<h2 class="text-2xl font-black mb-4 text-red-600">
+
+الطلبات المباشرة 🔥
+
+</h2>
+
+<div id="orders"
+class="space-y-3 max-h-[400px] overflow-y-auto">
+
+</div>
+
+</div>
+
+</div>
+
+<div id="orderPopup"
+class="fixed inset-0 bg-black/70 hidden
+flex items-center justify-center z-[2000]">
+
+<div class="bg-white p-8 rounded-2xl text-center">
+
+<h2 class="text-3xl font-bold text-red-600">
+طلب جديد 🔥
+</h2>
+
+<p class="mt-3 text-gray-600">
+وصل طلب جديد للمطعم
+</p>
+
+<button onclick="closePopup()"
+class="mt-6 bg-red-600 text-white px-6 py-2 rounded-xl">
+
+حسناً
+
+</button>
+
+</div>
+
+</div>
+
+<div id="orderModal"
+class="fixed inset-0 bg-black/70 hidden flex items-center justify-center z-[3000]">
+
+<div class="bg-white w-[450px] max-h-[80vh] overflow-y-auto p-6 rounded-2xl relative">
+
+<button onclick="closeOrder()"
+class="absolute top-3 left-4 text-2xl">
+✕
+</button>
+
+<div id="orderDetails"></div>
+
+</div>
+
+</div>
+
+<button class="admin-btn btn-cook">
+جاري التحضير
+</button>
+
+<button class="admin-btn btn-delivery">
+خرج للتوصيل
+</button>
+
+<button class="admin-btn btn-done">
+تم التسليم
+</button>
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+<script src="admin.js"></script>
+
+</body>
+
+</html>
