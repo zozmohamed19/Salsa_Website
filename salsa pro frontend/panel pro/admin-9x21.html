@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALSA | لوحة تحكم الإدارة</title>
+
+    <script>
+        if(localStorage.getItem("admin") !== "true"){
+            alert("غير مصرح لك بالدخول ⛔");
+            window.location.href = "../login.html"; // تأكد إن مسار اللوجين صح
+        }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        /* سكرول بار مخصص بألوان المطعم */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f9fafb; }
+        ::-webkit-scrollbar-thumb { background: #fca5a5; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="bg-white shadow-sm border-b border-gray-100 p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <h1 class="text-3xl font-black text-red-600 tracking-tighter">SALSA</h1>
+                <span class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-sm font-bold border border-red-100">لوحة الإدارة</span>
+            </div>
+            <button onclick="localStorage.removeItem('admin'); window.location.href='../login.html'" class="text-gray-400 hover:text-red-600 font-bold transition flex items-center gap-2">
+                خروج <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container mx-auto p-6 grid lg:grid-cols-12 gap-6">
+
+        <div class="lg:col-span-4 bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 h-fit">
+            <h2 class="text-xl font-black mb-6 text-gray-800 flex items-center gap-2">
+                <i class="fas fa-plus-circle text-red-600"></i> إضافة منتج جديد
+            </h2>
+
+            <div class="space-y-4">
+                <input id="name" placeholder="اسم المنتج (مثال: بيتزا مارجريتا)" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl focus:border-red-600 focus:bg-white outline-none transition font-bold">
+                
+                <input id="price" type="number" placeholder="السعر بالجنيه" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl focus:border-red-600 focus:bg-white outline-none transition font-bold">
+                
+                <select id="catSelect" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl focus:border-red-600 focus:bg-white outline-none transition font-bold cursor-pointer" onchange="toggleNewCategory()">
+                    <option value="" disabled selected>اختر القسم</option>
+                    <option value="بيتزا">بيتزا</option>
+                    <option value="ساندوتشات">ساندوتشات</option>
+                    <option value="وجبات">وجبات</option>
+                    <option value="مشروبات">مشروبات</option>
+                    <option value="new" class="text-red-600 font-bold">➕ إضافة قسم جديد</option>
+                </select>
+
+                <input id="newCat" placeholder="اكتب اسم القسم الجديد" class="w-full bg-red-50 border border-red-200 p-3 rounded-xl focus:border-red-600 focus:bg-white outline-none transition font-bold hidden">
+                
+                <input id="img" placeholder="رابط الصورة (URL)" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl focus:border-red-600 focus:bg-white outline-none transition font-bold text-left" dir="ltr">
+                
+                <button onclick="addProduct()" class="w-full bg-red-600 text-white py-4 rounded-xl font-black text-lg hover:bg-red-700 shadow-lg shadow-red-100 transition active:scale-95">
+                    إضافة للقائمة
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6">
+            <h2 class="text-xl font-black mb-6 text-gray-800 flex items-center gap-2">
+                <i class="fas fa-box-open text-red-600"></i> قائمة المنتجات الحالية
+            </h2>
+            <div id="products" class="space-y-3 max-h-[450px] overflow-y-auto pr-2">
+                </div>
+        </div>
+
+    </div>
+
+    <div class="container mx-auto p-6 pt-0">
+        <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-black text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-motorcycle text-red-600"></i> الطلبات المباشرة
+                    <span class="relative flex h-3 w-3 ml-2 top-[-10px]">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600"></span>
+                    </span>
+                </h2>
+                <button onclick="loadOrders()" class="text-gray-400 hover:text-red-600 transition" title="تحديث الطلبات">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <div id="orders" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[600px] overflow-y-auto pr-2">
+                </div>
+        </div>
+    </div>
+
+    <div id="orderModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-[3000]">
+        <div class="bg-white w-[90%] max-w-[500px] max-h-[85vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl relative animate-fade">
+            <div class="sticky top-0 bg-white/90 backdrop-blur-md border-b border-gray-100 p-4 flex justify-between items-center z-10 rounded-t-[2rem]">
+                <h3 class="font-black text-lg text-gray-800">تفاصيل الفاتورة</h3>
+                <button onclick="closeOrder()" class="text-gray-400 hover:text-red-600 bg-gray-50 hover:bg-red-50 w-8 h-8 rounded-full transition flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="orderDetails" class="p-6">
+                </div>
+        </div>
+    </div>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صلصة | Salsa - طعم الأصالة</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* انيميشن اللودر */
+        @keyframes loadingBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-load { animation: loadingBar 1.5s ease-in-out forwards; }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+
+<div id="intro" class="fixed inset-0 bg-white flex flex-col items-center justify-center z-[9999] transition-opacity duration-700">
+    <div class="text-center">
+        <h1 class="text-7xl font-black text-red-600 tracking-tighter animate-pulse">SALSA</h1>
+        <div class="w-48 h-1.5 bg-gray-100 mt-4 rounded-full overflow-hidden mx-auto">
+            <div class="bg-red-600 h-full animate-load"></div>
+        </div>
+    </div>
+</div>
+
+<div id="mainSite" class="hidden opacity-0 transition-opacity duration-1000">
+    
+    <header class="bg-white/90 backdrop-blur-md border-b sticky top-0 z-[100] shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            
+            <div class="flex items-center gap-3">
+                <div class="bg-red-600 text-white p-2 rounded-xl shadow-lg shadow-red-200">
+                    <i class="fas fa-utensils text-lg"></i>
+                </div>
+                <h1 class="text-2xl font-black text-red-600 tracking-tight">SALSA</h1>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="openTrack()" class="hidden sm:flex items-center gap-2 px-4 py-2 text-gray-600 font-bold text-sm hover:bg-gray-100 rounded-xl transition">
+                    <i class="fas fa-search-location text-red-500"></i> تتبع طلباتي
+                </button>
+
+                <button onclick="toggleCart()" class="relative bg-red-600 hover:bg-red-700 text-white w-11 h-11 md:w-12 md:h-12 rounded-2xl shadow-xl shadow-red-100 transition-all active:scale-90 flex items-center justify-center">
+                    <i class="fas fa-shopping-basket text-lg"></i>
+                    <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-yellow-400 text-black text-[11px] font-black h-5 w-5 flex items-center justify-center rounded-full border-2 border-white">0</span>
+                </button>
+
+                <button onclick="location.href='login.html'" class="flex items-center gap-2 bg-gray-100 text-gray-700 px-3 py-2 md:px-5 md:py-2.5 rounded-2xl font-bold hover:bg-red-50 hover:text-red-600 transition group">
+                    <i class="fa fa-user-circle text-xl group-hover:rotate-12 transition-transform"></i>
+                    <span class="hidden md:inline">دخول</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav id="cats" class="bg-white border-b flex gap-3 p-4 overflow-x-auto no-scrollbar scroll-smooth sticky top-[69px] z-[90] shadow-sm font-bold text-gray-500 text-sm">
+        </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <div id="menu" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-8">
+            <div class="bg-gray-200 animate-pulse h-64 rounded-[2rem]"></div>
+            <div class="bg-gray-200 animate-pulse h-64 rounded-[2rem]"></div>
+            <div class="bg-gray-200 animate-pulse h-64 rounded-[2rem]"></div>
+        </div>
+    </main>
+
+    <div id="adminPanel" class="hidden container mx-auto p-6 bg-white rounded-3xl shadow-xl my-10 border border-gray-100">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-black text-gray-800">إدارة الطلبات <span class="text-red-600 text-sm font-normal">لوحة التحكم</span></h2>
+            <button onclick="showAddProduct()" class="bg-green-500 text-white px-4 py-2 rounded-xl text-sm font-bold">إضافة صنف +</button>
+        </div>
+        <div id="orders" class="grid gap-4"></div>
+    </div>
+
+    <footer class="py-12 text-center text-gray-400 border-t mt-10 bg-white">
+        <p class="font-medium">جميع الحقوق محفوظة لمطعم صلصة © 2026</p>
+        <div class="flex justify-center gap-4 mt-4 text-gray-300">
+            <i class="fab fa-facebook hover:text-blue-600 cursor-pointer"></i>
+            <i class="fab fa-instagram hover:text-pink-600 cursor-pointer"></i>
+            <i class="fab fa-whatsapp hover:text-green-500 cursor-pointer"></i>
+        </div>
+    </footer>
+</div>
+
+<div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[490] hidden transition-opacity duration-300"></div>
+
+<div id="cartDrawer" class="fixed top-0 right-0 w-full md:w-[450px] h-full bg-white shadow-[-10px_0_30px_rgba(0,0,0,0.1)] z-[500] transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col">
+    <div class="p-6 bg-red-600 text-white flex justify-between items-center shrink-0">
+        <div>
+            <h2 class="text-2xl font-black italic">سلة طلباتك</h2>
+            <p class="text-xs opacity-80">راجع طلباتك قبل التأكيد</p>
+        </div>
+        <button onclick="toggleCart()" class="w-10 h-10 flex items-center justify-center bg-white/20 rounded-full hover:bg-white/40 transition">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+    </div>
+
+    <div id="cartList" class="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-50/50">
+        </div>
+
+    <div id="cartForm" class="hidden p-6 bg-white border-t-2 border-gray-100 space-y-4 shadow-[0_-10px_20px_rgba(0,0,0,0.02)]">
+        <div class="grid grid-cols-1 gap-3">
+            <input type="text" id="final_name" placeholder="الاسم بالكامل" class="w-full p-4 rounded-2xl border-gray-100 border-2 focus:border-red-500 outline-none transition text-sm">
+            <input type="tel" id="final_phone" placeholder="رقم الموبايل" class="w-full p-4 rounded-2xl border-gray-100 border-2 focus:border-red-500 outline-none transition text-sm text-right">
+            <input type="text" id="final_addr" placeholder="العنوان (المنطقة - الشارع - الدور)" class="w-full p-4 rounded-2xl border-gray-100 border-2 focus:border-red-500 outline-none transition text-sm">
+        </div>
+
+        <div class="flex justify-between items-center py-4 border-t border-dashed mt-2">
+            <span class="text-gray-500 font-bold">إجمالي الحساب:</span>
+            <div class="text-2xl font-black text-red-600"><span id="final_total">0</span> <small class="text-sm">ج.م</small></div>
+        </div>
+
+        <button onclick="finishOrder()" class="w-full bg-green-500 hover:bg-green-600 text-white py-5 rounded-[2rem] font-black text-xl shadow-lg shadow-green-100 transition-all active:scale-95 flex items-center justify-center gap-3">
+            <i class="fab fa-whatsapp text-2xl"></i> تأكيد وإرسال الطلب
+        </button>
+    </div>
+</div>
+
+<div id="trackOverlay" class="fixed inset-0 hidden items-start justify-center pt-24 bg-black/30 backdrop-blur-sm z-[800] p-4">
+    <div id="trackBox" class="bg-white rounded-[2.5rem] shadow-2xl relative w-full max-w-md p-8 animate-fade overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-full -mr-16 -mt-16 -z-10"></div>
+        <button onclick="closeTrack()" class="absolute top-6 left-6 text-gray-300 hover:text-red-600 transition text-xl">✕</button>
+        
+        <h3 class="text-2xl font-black text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-search-location text-red-600"></i> تتبع طلبك
+        </h3>
+
+        <div class="flex gap-2 mb-6">
+            <input type="text" id="track_code" placeholder="أدخل كود الطلب..." class="flex-1 p-4 bg-gray-100 rounded-2xl outline-none focus:ring-2 ring-red-500 transition font-bold">
+            <button onclick="trackOrder()" class="bg-red-600 hover:bg-red-700 text-white px-6 rounded-2xl font-bold transition shadow-lg shadow-red-200">بحث</button>
+        </div>
+        <div id="track_status"></div>
+    </div>
+</div>
+
+<script>
+    // التحكم في شاشة الانيميشن
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const intro = document.getElementById("intro");
+            const mainSite = document.getElementById("mainSite");
+            
+            intro.style.opacity = "0";
+            setTimeout(() => {
+                intro.style.display = "none";
+                mainSite.classList.remove("hidden");
+                setTimeout(() => mainSite.style.opacity = "1", 50);
+                
+                // تشغيل وظيفة تحميل المنيو (موجودة في script.js)
+                if (typeof initMenu === "function") initMenu();
+            }, 700);
+        }, 1800);
+    });
+
+    // تحسين وظيفة فتح الكارت لإضافة الـ Overlay
+    function toggleCart() {
+        const drawer = document.getElementById("cartDrawer");
+        const overlay = document.getElementById("cartOverlay");
+        const isHidden = drawer.classList.contains("translate-x-full");
+
+        if (isHidden) {
+            overlay.classList.remove("hidden");
+            setTimeout(() => overlay.style.opacity = "1", 10);
+            drawer.classList.remove("translate-x-full");
+        } else {
+            overlay.style.opacity = "0";
+            setTimeout(() => overlay.classList.add("hidden"), 300);
+            drawer.classList.add("translate-x-full");
+        }
+    }
+</script>
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
