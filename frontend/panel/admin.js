@@ -1,5 +1,5 @@
 // اتصال السيرفر والـ Socket
-const socket = io("http://localhost:3000");
+const socket = io("https://salsawebsite-production-3371.up.railway.app/products");
 
 // تهيئة اللوحة أول ما تفتح
 window.onload = () => {
@@ -20,7 +20,7 @@ function playNotification() {
 
 async function loadProducts() {
     try {
-        const res = await fetch("http://localhost:3000/products");
+        const res = await fetch("https://salsawebsite-production-3371.up.railway.app/products/products");
         const data = await res.json();
 
         const container = document.getElementById("products");
