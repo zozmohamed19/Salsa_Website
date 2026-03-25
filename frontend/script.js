@@ -1,4 +1,4 @@
-const socket = io("https://salsawebsite.railway.internal");
+const socket = io("https://salsawebsite-production-3371.up.railway.app");
 let salsaData = []; // لتخزين المنتجات للفلتر السريع
 
 // --- 1. التحكم في النافذة (UI Toggles) ---
