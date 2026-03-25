@@ -1,485 +1,253 @@
 const socket = io("http://localhost:3000");
+let salsaData = []; // لتخزين المنتجات للفلتر السريع
 
-function openTrack(){
-document.getElementById("trackOverlay").classList.remove("hidden");
+// --- 1. التحكم في النافذة (UI Toggles) ---
+function openTrack() {
+    document.getElementById("trackOverlay").classList.remove("hidden");
+    document.getElementById("trackOverlay").classList.add("flex");
 }
 
-function closeTrack(){
-document.getElementById("trackOverlay").classList.add("hidden");
+function closeTrack() {
+    document.getElementById("trackOverlay").classList.add("hidden");
+    document.getElementById("trackOverlay").classList.remove("flex");
 }
 
-const overlay = document.getElementById("trackOverlay");
-
-overlay.addEventListener("click", function(e){
-
-if(e.target === overlay){
-closeTrack();
-}
-
+// قفل التتبع عند الضغط خارج الصندوق (Overlay)
+document.getElementById("trackOverlay").addEventListener("click", function(e) {
+    if(e.target === this) closeTrack();
 });
 
-socket.on("newOrder",(order)=>{
+// --- 2. إدارة الطلبات (Admin & Socket) ---
+socket.on("newOrder", (order) => {
+    const container = document.getElementById("orders");
+    if(!container) return;
 
-const container = document.getElementById("orders");
-
-if(!container) return;
-
-const div = document.createElement("div");
-
-div.className="p-4 bg-white rounded-xl shadow";
-
-div.innerHTML=`
-
-<div class="space-y-2">
-
-<p class="font-bold text-lg">
-كود الطلب:
-<span onclick="openInvoice('${order.code}')"
-class="text-blue-600 cursor-pointer underline">
-${order.code}
-</span>
-</p>
-
-<p>👤 ${order.name}</p>
-
-<p>📞 ${order.phone}</p>
-
-<p>📍 ${order.address}</p>
-
-<p class="text-red-600 font-bold">
-🍔 ${order.items.map(i=>i.name).join(" + ")}
-</p>
-
-<p id="status-${order.code}" class="font-bold text-orange-600">
-الحالة: ${order.status}
-</p>
-
-<div class="flex gap-2 pt-2">
-
-<button onclick="updateStatus('${order.code}','تم التحضير')"
-class="bg-yellow-400 px-3 py-1 rounded-lg text-sm font-bold">
-
-تم التحضير
-
-</button>
-
-<button onclick="updateStatus('${order.code}','خرج للتوصيل')"
-class="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm font-bold">
-
-خرج للتوصيل
-
-</button>
-
-<button onclick="updateStatus('${order.code}','تم التسليم')"
-class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
-
-تم التسليم
-
-</button>
-
-</div>
-
-</div>
-`;
-container.prepend(div);
-
+    const div = document.createElement("div");
+    div.className = "order-card animate-fade mb-4"; // استخدام الـ CSS الاحترافي
+    div.innerHTML = `
+        <div class="space-y-2">
+            <div class="flex justify-between">
+                <p class="order-code cursor-pointer underline" onclick="openInvoice('${order.code}')">#${order.code}</p>
+                <span id="status-${order.code}" class="status status-new">${order.status}</span>
+            </div>
+            <p class="text-sm font-bold">👤 ${order.name} | 📞 ${order.phone}</p>
+            <p class="text-xs text-gray-500">📍 ${order.address}</p>
+            <p class="text-red-600 font-bold py-2 border-y border-dashed border-gray-100">🍔 ${order.items.map(i=>i.name).join(" + ")}</p>
+            
+            <div class="flex gap-2 pt-2">
+                <button onclick="updateStatus('${order.code}','تحت التجهيز')" class="admin-btn btn-cook flex-1">تجهيز</button>
+                <button onclick="updateStatus('${order.code}','خرج للتوصيل')" class="admin-btn btn-delivery flex-1">توصيل</button>
+                <button onclick="updateStatus('${order.code}','تم التسليم')" class="admin-btn btn-done flex-1">تم</button>
+            </div>
+        </div>
+    `;
+    container.prepend(div);
 });
 
-
-
-let myCart=[]
-
-
-function openLogin(){
-document.getElementById('initialOptions').classList.add('hidden')
-document.getElementById('loginForm').classList.remove('hidden')
+// --- 3. نظام الدخول (Login Flow) ---
+function openLogin() {
+    document.getElementById('initialOptions')?.classList.add('hidden');
+    document.getElementById('loginForm')?.classList.remove('hidden');
 }
 
-
-function closeLogin(){
-document.getElementById('loginForm').classList.add('hidden')
-document.getElementById('initialOptions').classList.remove('hidden')
+function closeLogin() {
+    document.getElementById('loginForm')?.classList.add('hidden');
+    document.getElementById('initialOptions')?.classList.remove('hidden');
 }
 
+function submitLogin() {
+    const n = document.getElementById('in_name').value;
+    const p = document.getElementById('in_phone').value;
+    const pass = document.getElementById('in_pass').value;
 
-
-function submitLogin(){
-
-const n=document.getElementById('in_name').value
-const p=document.getElementById('in_phone').value
-const pass=document.getElementById('in_pass').value
-
-
-if(p==="01002849214" && pass==="admin"){
-
-enterAdmin()
-
-}else{
-
-if(n.length<2||p.length<10)
-return alert("من فضلك دخل بيانات صحيحة")
-
-enterSite(n,p)
-
+    if(p === "01002849214" && pass === "admin") {
+        enterAdmin();
+    } else {
+        if(n.length < 2 || p.length < 10) return alert("من فضلك دخل بيانات صحيحة");
+        enterSite(n, p);
+    }
 }
 
+function enterSite(name, phone) {
+    // تعبئة بيانات الفورم أوتوماتيكياً
+    if(document.getElementById('final_name')) document.getElementById('final_name').value = name;
+    if(document.getElementById('final_phone')) document.getElementById('final_phone').value = phone;
+
+    document.getElementById('welcomeScreen')?.classList.add('fade-out');
+    setTimeout(() => {
+        document.getElementById('welcomeScreen')?.classList.add('hidden');
+        document.getElementById('mainSite')?.classList.remove('hidden');
+        initMenu();
+    }, 500);
 }
 
-
-
-function enterSite(name, phone){
-
-const nameInput = document.getElementById('final_name');
-const phoneInput = document.getElementById('final_phone');
-
-if(nameInput) nameInput.value = name === 'زائر' ? '' : name;
-if(phoneInput) phoneInput.value = phone;
-
-if(name !== 'زائر'){
-
-const welcomeSpan = document.getElementById('userNameDisplay');
-
-if(welcomeSpan){
-welcomeSpan.innerText = `يا ${name.split(' ')[0]} نورت! 🍕`;
-welcomeSpan.classList.remove('hidden');
+function enterAdmin() {
+    document.getElementById('welcomeScreen')?.classList.add('hidden');
+    document.getElementById('mainSite')?.classList.remove('hidden');
+    document.getElementById('adminPanel')?.classList.remove('hidden');
+    loadOrders();
 }
 
+// --- 4. المنيو والمنتجات (Menu Logic) ---
+async function initMenu() {
+    try {
+        const res = await fetch("http://localhost:3000/products");
+        salsaData = await res.json();
+        drawItems(salsaData);
+    } catch(err) {
+        console.error("خطأ في الاتصال بالسيرفر");
+    }
 }
 
-const welcome = document.getElementById('welcomeScreen');
-const main = document.getElementById('mainSite');
+function drawItems(data) {
+    const menu = document.getElementById('menu');
+    if(!menu) return;
 
-if(welcome) welcome.classList.add('fade-out');
-
-setTimeout(()=>{
-
-if(welcome) welcome.classList.add('hidden');
-if(main) main.classList.remove('hidden');
-
-initMenu();
-
-},500)
-
+    menu.innerHTML = data.map(item => `
+        <div class="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-xl transition-all border border-gray-50 group">
+            <div class="relative overflow-hidden rounded-2xl mb-3">
+                <img src="${item.img}" class="w-full h-44 object-cover group-hover:scale-110 transition-transform duration-500">
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">${item.name}</h3>
+            <div class="flex justify-between items-center mt-3">
+                <span class="text-red-600 font-black text-lg">${item.price} <small class="text-xs">ج.م</small></span>
+                <button onclick="addToCart('${item.name}',${item.price})" 
+                        class="bg-red-600 text-white w-10 h-10 rounded-xl shadow-lg shadow-red-100 hover:bg-red-700 transition active:scale-90">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+    `).join("");
 }
 
-
-
-function enterAdmin(){
-
-document.getElementById('welcomeScreen').classList.add('fade-out')
-
-setTimeout(()=>{
-
-document.getElementById('welcomeScreen').classList.add('hidden')
-
-document.getElementById('mainSite').classList.remove('hidden')
-
-document.getElementById('adminPanel').classList.remove('hidden')
-
-loadOrders()
-
-},500)
-
+function filterItems(c, btn) {
+    document.querySelectorAll('#cats button').forEach(b => b.classList.remove('category-active'));
+    btn.classList.add('category-active');
+    
+    const filtered = (c === 'الكل') ? salsaData : salsaData.filter(i => i.cat === c);
+    drawItems(filtered);
 }
 
+// --- 5. سلة المشتريات (Cart Logic) ---
+let myCart = [];
 
-async function initMenu(){
-
-const res = await fetch("http://localhost:3000/products");
-
-const data = await res.json();
-
-drawItems(data);
-
+function addToCart(n, p) {
+    myCart.push({ name: n, price: p });
+    updateCart();
+    if(myCart.length === 1) toggleCart();
 }
 
-
-
-function drawItems(data){
-
-document.getElementById('menu').innerHTML =
-data.map(item => `
-
-<div class="bg-white rounded-[2rem] p-4 shadow">
-
-<img src="${item.img}" class="w-full h-44 object-cover rounded-xl">
-
-<h3 class="text-xl font-bold">${item.name}</h3>
-
-<div class="flex justify-between">
-
-<span class="text-red-600 font-bold">${item.price} ج.م</span>
-
-<button onclick="addToCart('${item.name}',${item.price})"
-class="bg-red-600 text-white px-3 py-1 rounded">
-+
-</button>
-
-</div>
-
-</div>
-
-`).join("");
-
+function removeItem(idx) {
+    myCart.splice(idx, 1);
+    updateCart();
 }
 
+function updateCart() {
+    const cartCount = document.getElementById('cart-count');
+    if(cartCount) cartCount.innerText = myCart.length;
 
+    const total = myCart.reduce((acc, i) => acc + i.price, 0);
+    if(document.getElementById('final_total')) document.getElementById('final_total').innerText = total;
 
-function filterItems(c,btn){
+    const list = document.getElementById('cartList');
+    if(!list) return;
 
-document.querySelectorAll('#cats button')
-.forEach(b=>b.classList.remove('category-active'))
-
-btn.classList.add('category-active')
-
-drawItems(c==='الكل'?salsaData:salsaData.filter(i=>i.cat===c))
-
+    if(myCart.length > 0) {
+        document.getElementById('cartForm').classList.remove('hidden');
+        list.innerHTML = myCart.map((i, idx) => `
+            <div class="flex justify-between items-center p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <span class="font-bold text-gray-700">${i.name}</span>
+                <button onclick="removeItem(${idx})" class="text-red-400 hover:text-red-600 transition">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        `).join('');
+    } else {
+        list.innerHTML = `<p class="text-center py-20 text-gray-400">السلة فاضية.. جعت ولا إيه؟ 🍕</p>`;
+        document.getElementById('cartForm').classList.add('hidden');
+    }
 }
 
-
-
-function addToCart(n,p){
-
-myCart.push({name:n,price:p});
-
-updateCart();
-
-if(myCart.length === 1){
-toggleCart();
+function toggleCart() {
+    document.getElementById('cartDrawer')?.classList.toggle('translate-x-full');
 }
 
+// --- 6. الأوامر النهائية (Actions) ---
+async function finishOrder() {
+    const n = document.getElementById('final_name').value;
+    const p = document.getElementById('final_phone').value;
+    const a = document.getElementById('final_addr').value;
+
+    if(!n || !p || !a) return alert("كمل بيانات التوصيل يا بطل");
+
+    const orderCode = "ORD" + Math.floor(1000 + Math.random() * 9000);
+    const orderData = {
+        code: orderCode,
+        time: new Date().toLocaleTimeString('ar-EG'),
+        name: n, phone: p, address: a,
+        items: myCart,
+        total: myCart.reduce((acc,i)=>acc+i.price,0),
+        status: "جديد"
+    };
+
+    try {
+        await fetch("http://localhost:3000/order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderData)
+        });
+        localStorage.setItem("lastOrder", JSON.stringify(orderData));
+        window.location.href = "invoice.html";
+    } catch(err) {
+        alert("مشكلة في السيرفر، حاول تاني");
+    }
 }
 
-
-
-function updateCart(){
-
-const cartCount = document.getElementById('cart-count');
-if(cartCount) cartCount.innerText = myCart.length;
-
-const total = myCart.reduce((acc,i)=>acc+i.price,0);
-
-const totalEl = document.getElementById('final_total');
-if(totalEl) totalEl.innerText = total;
-
-const list = document.getElementById('cartList');
-
-if(!list) return;
-
-if(myCart.length>0){
-
-document.getElementById('cartForm').classList.remove('hidden');
-
-list.innerHTML = myCart.map((i,idx)=>`
-
-<div class="flex justify-between p-4 bg-gray-50 rounded-xl">
-
-<span class="font-bold">${i.name}</span>
-
-<button onclick="removeItem(${idx})"
-class="text-red-500 font-bold">
-
-حذف
-
-</button>
-
-</div>
-
-`).join('');
-
-}else{
-
-list.innerHTML = `<p class="text-center py-20 text-gray-400">السلة فاضية</p>`;
-
-document.getElementById('cartForm').classList.add('hidden');
-
+function trackOrder() {
+    const code = document.getElementById("track_code").value;
+    fetch("http://localhost:3000/track/" + code)
+    .then(res => res.json())
+    .then(order => {
+        if(!order || order.error) {
+            document.getElementById("track_status").innerText = "❌ الطلب غير موجود";
+        } else {
+            localStorage.setItem("lastOrder", JSON.stringify(order));
+            window.location.href = "invoice.html";
+        }
+    });
 }
 
+function openInvoice(code) {
+    fetch("http://localhost:3000/track/" + code)
+    .then(res => res.json())
+    .then(order => {
+        localStorage.setItem("lastOrder", JSON.stringify(order));
+        window.location.href = "invoice.html";
+    });
 }
 
-
-
-function loadOrders(){
-
-const container=document.getElementById("orders")
-
-let orders=JSON.parse(localStorage.getItem("orders"))||[]
-
-if(orders.length===0){
-
-container.innerHTML="<p>لا يوجد طلبات</p>"
-return
-
+async function updateStatus(code, status) {
+    // تحديث الحالة في الواجهة
+    const el = document.getElementById("status-" + code);
+    if(el) {
+        el.innerText = status;
+        el.className = "status " + (status === "تم التسليم" ? "status-done" : "status-cooking");
+    }
+    // إرسال للسيرفر
+    fetch("http://localhost:3000/update-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, status })
+    });
 }
 
-container.innerHTML=orders.map(o=>`
-
-<div class="p-4 bg-white rounded-xl shadow">
-
-<p class="font-bold">الاسم: ${o.name}</p>
-
-<p>الموبايل: ${o.phone}</p>
-
-<p>العنوان: ${o.address}</p>
-
-<p class="text-red-600 font-bold">
-
-${o.items.map(i=>i.name).join(" + ")}
-
-</p>
-
-</div>
-
-`).join('')
-
-}
-
-function toggleCart(){
-
-const drawer = document.getElementById('cartDrawer');
-
-if(!drawer) return;
-
-drawer.classList.toggle('translate-x-full');
-
-}
-
-async function finishOrder(){
-
-const n = document.getElementById('final_name').value;
-const p = document.getElementById('final_phone').value;
-const a = document.getElementById('final_addr').value;
-
-if(!n || !p || !a){
-alert("كمل بيانات التوصيل");
-return;
-}
-
-const orderCode = "ORD" + Math.floor(Math.random()*100000);
-
-const total = myCart.reduce((acc,i)=>acc+i.price,0);
-
-const orderData = {
-code: orderCode,
-time: new Date().toLocaleTimeString(),
-name: n,
-phone: p,
-address: a,
-items: myCart,
-total: total,
-status: "جديد"
-};
-
-// ارسال للسيرفر
-try{
-
-await fetch("http://localhost:3000/order",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify(orderData)
-});
-
-}catch(err){
-console.log("server error",err);
-}
-
-// حفظ الفاتورة مؤقتا
-localStorage.setItem("lastOrder", JSON.stringify(orderData));
-
-// تحويل لصفحة الفاتورة
-window.location.href = "invoice.html";
-
-}
-
-async function addProduct(){
-
-const name = document.getElementById("p_name").value;
-const price = document.getElementById("p_price").value;
-const cat = document.getElementById("p_cat").value;
-const img = document.getElementById("p_img").value;
-
-const res = await fetch("http://localhost:3000/add-product",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-name,
-price,
-cat,
-img
-})
-});
-
-const data = await res.json();
-
-alert(data.message);
-
-initMenu();
-
-}
-
-function trackOrder(){
-
-const code = document.getElementById("track_code").value;
-
-fetch("http://localhost:3000/track/"+code)
-
-.then(res => res.text())
-
-.then(text => {
-
-if(!text){
-
-document.getElementById("track_status").innerText =
-"❌ الطلب غير موجود";
-
-return;
-
-}
-
-const order = JSON.parse(text);
-
-// حفظ الطلب
-localStorage.setItem("lastOrder", JSON.stringify(order));
-
-// فتح الفاتورة
-window.location.href = "invoice.html";
-
-});
-
-}
-
-
-function openInvoice(code){
-
-fetch("http://localhost:3000/track/"+code)
-
-.then(res => res.json())
-
-.then(order => {
-
-if(!order){
-alert("الطلب غير موجود");
-return;
-}
-
-localStorage.setItem("lastOrder", JSON.stringify(order));
-
-window.location.href = "invoice.html";
-
-});
-
-}   
-
-function updateStatus(code,status){
-
-const el = document.getElementById("status-"+code);
-
-if(el){
-el.innerText = "الحالة: " + status;
-}
-
+function loadOrders() {
+    const container = document.getElementById("orders");
+    if(!container) return;
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    if(orders.length === 0) {
+        container.innerHTML = "<p class='text-center py-10 text-gray-400'>لا توجد طلبات سابقة</p>";
+        return;
+    }
+    // رسم الطلبات المخزنة لو حبيت
 }

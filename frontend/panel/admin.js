@@ -1,453 +1,322 @@
-// اتصال Socket
+// اتصال السيرفر والـ Socket
 const socket = io("http://localhost:3000");
 
+// تهيئة اللوحة أول ما تفتح
+window.onload = () => {
+    loadProducts();
+    loadOrders();
+};
 
 // صوت الإشعار
-function playNotification(){
-const audio = new Audio("./notification.mp3");
-audio.play().catch(()=>{});
+function playNotification() {
+    const audio = new Audio("./notification.mp3");
+    // الـ catch عشان لو المتصفح منع الصوت التلقائي ميهنجش الموقع
+    audio.play().catch(() => console.log("الصوت محتاج تفاعل من المستخدم أولاً"));
 }
-
-
-let newOrdersCount = 0;
-
-// تحميل البيانات أول ما الصفحة تفتح
-loadProducts();
-loadOrders();
 
 /* =========================
-   PRODUCTS
+   1. إدارة المنتجات (Products)
 ========================= */
 
-// تحميل المنتجات
-async function loadProducts(){
+async function loadProducts() {
+    try {
+        const res = await fetch("http://localhost:3000/products");
+        const data = await res.json();
 
-const res = await fetch("http://localhost:3000/products");
+        const container = document.getElementById("products");
+        if (!container) return;
 
-const data = await res.json();
-
-showOrder(order);
-
-document.getElementById("products").innerHTML =
-data.map(p=>`
-
-<div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
-
-<div class="flex items-center gap-3">
-
-<img src="${p.img}" 
-class="w-14 h-14 object-cover rounded-lg">
-
-<div>
-<p class="font-bold">${p.name}</p>
-<p class="text-red-600">${p.price} ج.م</p>
-</div>
-
-</div>
-
-<div class="flex gap-2">
-
-<button onclick="editProduct('${p.name}')"
-class="bg-yellow-400 px-3 py-1 rounded-lg">
-تعديل
-</button>
-
-<button onclick="deleteProduct('${p.name}')"
-class="bg-red-600 text-white px-3 py-1 rounded-lg">
-حذف
-</button>
-
-</div>
-
-</div>
-
-`).join("");
-
+        container.innerHTML = data.map(p => `
+            <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div class="flex items-center gap-4">
+                    <img src="${p.img}" class="w-16 h-16 object-cover rounded-xl border" onerror="this.src='https://via.placeholder.com/64?text=Salsa'">
+                    <div>
+                        <p class="font-bold text-gray-800 text-lg">${p.name}</p>
+                        <p class="text-red-600 font-black">${p.price} <small>ج.م</small></p>
+                        <p class="text-xs text-gray-400 mt-1">قسم: ${p.cat}</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="editProduct('${p.name}')" class="bg-yellow-100 hover:bg-yellow-400 text-yellow-800 hover:text-white px-4 py-2 rounded-xl text-sm font-bold transition">
+                        تعديل <i class="fas fa-pen text-xs ml-1"></i>
+                    </button>
+                    <button onclick="deleteProduct('${p.name}')" class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white px-4 py-2 rounded-xl text-sm font-bold transition">
+                        حذف <i class="fas fa-trash text-xs ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        `).join("");
+    } catch (err) {
+        console.error("خطأ في تحميل المنتجات:", err);
+    }
 }
 
+async function addProduct() {
+    const name = document.getElementById("name").value.trim();
+    const price = document.getElementById("price").value.trim();
+    const img = document.getElementById("img").value.trim();
+    let cat = document.getElementById("catSelect").value;
 
-// إضافة منتج
-async function addProduct(){
+    if (cat === "new") {
+        cat = document.getElementById("newCat").value.trim();
+    }
 
-const name = document.getElementById("name").value.trim();
-const price = document.getElementById("price").value.trim();
-const img = document.getElementById("img").value.trim();
+    if (!name || !price || !cat) return alert("⚠️ من فضلك أكمل كل البيانات");
+    if (isNaN(price)) return alert("⚠️ السعر لازم يكون رقم");
 
-let cat = document.getElementById("catSelect").value;
+    try {
+        const res = await fetch("http://localhost:3000/products");
+        const products = await res.json();
+        
+        if (products.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+            return alert("⚠️ المنتج ده موجود قبل كدة");
+        }
 
-// لو اختار قسم جديد
-if(cat === "new"){
-cat = document.getElementById("newCat").value.trim();
+        await fetch("http://localhost:3000/add-product", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, price: Number(price), cat, img })
+        });
+
+        // تفريغ الحقول وتحديث القائمة
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("img").value = "";
+        if(document.getElementById("newCat")) document.getElementById("newCat").value = "";
+        
+        loadProducts();
+        alert("✅ تم إضافة المنتج بنجاح");
+    } catch (err) {
+        alert("❌ حدث خطأ أثناء الإضافة");
+    }
 }
 
-if(!name || !price || !cat){
-alert("اكمل كل البيانات");
-return;
+async function deleteProduct(name) {
+    if(!confirm(`متأكد إنك عايز تحذف "${name}"؟`)) return;
+    try {
+        await fetch("http://localhost:3000/delete-product/" + name, { method: "DELETE" });
+        loadProducts();
+    } catch(err) {
+        alert("❌ فشل الحذف");
+    }
 }
 
-// التأكد أن السعر رقم
-if(isNaN(price)){
-alert("السعر لازم يكون رقم");
-return;
+async function editProduct(name) {
+    const newName = prompt("اسم المنتج الجديد:", name);
+    if (!newName) return;
+    const newPrice = prompt("السعر الجديد:");
+    if (!newPrice || isNaN(newPrice)) return alert("السعر غير صحيح");
+    const newCat = prompt("القسم:");
+    const newImg = prompt("رابط الصورة الجديد:");
+
+    try {
+        await fetch("http://localhost:3000/update-product/" + name, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: newName, price: Number(newPrice), cat: newCat, img: newImg })
+        });
+        loadProducts();
+    } catch(err) {
+        alert("❌ فشل التعديل");
+    }
 }
 
-// جلب المنتجات للتأكد من التكرار
-const res = await fetch("http://localhost:3000/products");
-const products = await res.json();
-
-const exists = products.find(p => p.name.toLowerCase() === name.toLowerCase());
-
-if(exists){
-alert("المنتج موجود بالفعل");
-return;
+function toggleNewCategory() {
+    const select = document.getElementById("catSelect").value;
+    const newInput = document.getElementById("newCat");
+    if(!newInput) return;
+    
+    if (select === "new") {
+        newInput.classList.remove("hidden");
+    } else {
+        newInput.classList.add("hidden");
+    }
 }
-
-const product = {
-name,
-price:Number(price),
-cat,
-img
-};
-
-await fetch("http://localhost:3000/add-product",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body: JSON.stringify(product)
-});
-
-// تحديث القائمة
-loadProducts();
-
-// تفريغ الحقول
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("img").value="";
-document.getElementById("newCat").value="";
-document.getElementById("catSelect").value="";
-
-}
-
-
-// حذف منتج
-async function deleteProduct(name){
-
-await fetch("http://localhost:3000/delete-product/"+name,{
-
-method:"DELETE"
-
-});
-
-loadProducts();
-
-}
-
-
-// تعديل منتج
-async function editProduct(name){
-
-const newName = prompt("اسم المنتج الجديد");
-const newPrice = prompt("السعر الجديد");
-const newCat = prompt("القسم");
-const newImg = prompt("رابط الصورة");
-
-const product = {
-
-name:newName,
-price:newPrice,
-cat:newCat,
-img:newImg
-
-};
-
-await fetch("http://localhost:3000/update-product/"+name,{
-
-method:"PUT",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body: JSON.stringify(product)
-
-});
-
-loadProducts();
-
-}
-
 
 /* =========================
-   ORDERS
+   2. إدارة الطلبات (Orders & Socket)
 ========================= */
 
-
-// تحميل الطلبات القديمة
-async function loadOrders(){
-
-const res = await fetch("http://localhost:3000/orders");
-
-const data = await res.json();
-
-showOrder(data);
-
+async function loadOrders() {
+    try {
+        const res = await fetch("http://localhost:3000/orders");
+        const data = await res.json();
+        
+        const container = document.getElementById("orders");
+        if(container) container.innerHTML = ""; // تفريغ القديم
+        
+        // هنا حلينا مشكلة المابنج (Loop)
+        data.forEach(order => renderOrderCard(order));
+    } catch (err) {
+        console.error("خطأ في تحميل الطلبات:", err);
+    }
 }
 
+// دالة موحدة لرسم كارت الطلب (عشان الجديد والقديم يبقوا نفس الشكل)
+function renderOrderCard(order, isNew = false) {
+    const container = document.getElementById("orders");
+    if (!container) return;
 
-// عرض الطلبات
-function showOrder(order){
+    const div = document.createElement("div");
+    // لو أوردر جديد بياخد لون أصفر خفيف كإشعار
+    div.className = `p-5 rounded-2xl shadow-sm border mb-4 transition-all ${isNew ? 'bg-yellow-50 border-yellow-200 animate-pulse' : 'bg-white border-gray-100'}`;
+    div.id = `order-${order.code}`;
 
-const container = document.getElementById("orders");
+    let itemsText = order.items ? order.items.map(i => i.name).join(" + ") : "لا توجد أصناف";
 
-const div = document.createElement("div");
+    div.innerHTML = `
+        <div class="space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <p class="font-black text-lg text-gray-800">
+                    كود: <span onclick="openOrder('${order.code}')" class="text-blue-600 cursor-pointer underline hover:text-blue-800 transition">#${order.code}</span>
+                </p>
+                <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-md">${order.time || 'الآن'}</span>
+            </div>
 
-div.className = "order-card";
+            <div class="grid grid-cols-2 gap-2 text-sm">
+                <p>👤 <span class="font-bold">${order.name}</span></p>
+                <p>📞 <span class="font-bold">${order.phone}</span></p>
+                <p class="col-span-2 text-gray-600">📍 ${order.address}</p>
+            </div>
 
-div.innerHTML = `
+            <div class="bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200">
+                <p class="text-red-600 font-bold text-sm">🍔 الأصناف:</p>
+                <p class="font-bold text-gray-800">${itemsText}</p>
+            </div>
 
-<div class="flex justify-between">
+            <div class="flex justify-between items-center pt-2">
+                <p id="status-${order.code}" class="font-black text-sm px-3 py-1 rounded-full ${getStatusColor(order.status)}">
+                    ${order.status || 'جديد'}
+                </p>
+            </div>
 
-<p class="order-code">
-${order.code}
-</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="updateStatus('${order.code}','تم التحضير')" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 px-3 py-2 rounded-xl text-sm font-bold flex-1 transition shadow-sm">
+                    تحضير
+                </button>
+                <button onclick="updateStatus('${order.code}','خرج للتوصيل')" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-xl text-sm font-bold flex-1 transition shadow-sm">
+                    توصيل
+                </button>
+                <button onclick="updateStatus('${order.code}','تم التسليم')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-xl text-sm font-bold flex-1 transition shadow-sm">
+                    تسليم
+                </button>
+            </div>
+        </div>
+    `;
 
-<p class="text-gray-400 text-sm">
-${order.time}
-</p>
-
-</div>
-
-<p class="text-sm text-gray-600">
-${order.name}
-</p>
-
-<span class="status status-new">
-${order.status}
-</span>
-
-`;
-
-container.prepend(div);
-
+    container.prepend(div);
 }
 
-
-/* =========================
-   SOCKET (طلبات م  باشرة)
-========================= */
-
-
-socket.on("newOrder",(order)=>{
-
-notifySound.currentTime = 0;
-notifySound.play().catch(()=>{});
-
-const container = document.getElementById("orders");
-
-const div = document.createElement("div");
-
-div.className="bg-yellow-50 p-4 rounded-xl shadow border";
-
-div.innerHTML=`
-
-<div class="space-y-2">
-
-<p class="font-bold text-lg">
-كود الطلب:
-<span onclick="openInvoice('${order.code}')"
-class="text-blue-600 cursor-pointer underline">
-${order.code}
-</span>
-</p>
-
-<p>👤 ${order.name}</p>
-
-<p>📞 ${order.phone}</p>
-
-<p>📍 ${order.address}</p>
-
-<p class="text-red-600 font-bold">
-🍔 ${order.items.map(i=>i.name).join(" + ")}
-</p>
-
-<p id="status-${order.code}" class="font-bold text-orange-600">
-الحالة: ${order.status}
-</p>
-
-<div class="flex gap-2 pt-2">
-
-<button onclick="updateStatus('${order.code}','تم التحضير')"
-class="bg-yellow-400 px-3 py-1 rounded-lg text-sm font-bold">
-
-تم التحضير
-
-</button>
-
-<button onclick="updateStatus('${order.code}','خرج للتوصيل')"
-class="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm font-bold">
-
-خرج للتوصيل
-
-</button>
-
-<button onclick="updateStatus('${order.code}','تم التسليم')"
-class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
-
-تم التسليم
-
-</button>
-
-</div>
-
-</div>
-`;
-
-container.prepend(div);
-
-playNotification();
-
-})
-
-
-function toggleNewCategory(){
-
-const select = document.getElementById("catSelect").value;
-
-const newInput = document.getElementById("newCat");
-
-if(select === "new"){
-newInput.classList.remove("hidden");
-}else{
-newInput.classList.add("hidden");
+// لون الحالة بناءً على النص
+function getStatusColor(status) {
+    if(status === 'تم التحضير') return 'bg-yellow-100 text-yellow-700';
+    if(status === 'خرج للتوصيل') return 'bg-blue-100 text-blue-700';
+    if(status === 'تم التسليم') return 'bg-green-100 text-green-700';
+    return 'bg-red-100 text-red-700'; // جديد
 }
 
-}
-
-function finishOrder(id){
-
-const orderDiv = document.getElementById(id);
-
-orderDiv.remove();
-
-// تقليل العداد
-if(newOrdersCount > 0){
-newOrdersCount--;
-}
-
-document.getElementById("ordersCount").innerText = newOrdersCount;
-
-}
-
-
-function setPreparing(id){
-
-document.getElementById("status_"+id).innerText =
-"الحالة: جاري التحضير";
-
-}
-
-function setDelivery(id){
-
-document.getElementById("status_"+id).innerText =
-"الحالة: خرج للتوصيل";
-
-finishOrder("order_"+id);
-
-}
-
-function showPopup(){
-
-document.getElementById("orderPopup").classList.remove("hidden");
-
-}
-
-function closePopup(){
-
-document.getElementById("orderPopup").classList.add("hidden");
-
-}
-
-
-function openOrder(order){
-
-let itemsHTML = "";
-
-order.items.forEach(i=>{
-
-itemsHTML += `
-<div class="flex justify-between border-b py-2">
-
-<span>${i.name}</span>
-
-<span>x${i.qty || 1}</span>
-
-</div>
-`;
-
+// استقبال الأوردرات المباشرة
+socket.on("newOrder", (order) => {
+    playNotification();
+    renderOrderCard(order, true);
+    
+    // شيل تأثير النبض بعد 5 ثواني
+    setTimeout(() => {
+        const el = document.getElementById(`order-${order.code}`);
+        if(el) {
+            el.classList.remove('bg-yellow-50', 'border-yellow-200', 'animate-pulse');
+            el.classList.add('bg-white', 'border-gray-100');
+        }
+    }, 5000);
 });
 
-document.getElementById("orderDetails").innerHTML = `
+// إرسال تحديث الحالة للسيرفر
+async function updateStatus(code, status) {
+    try {
+        await fetch("http://localhost:3000/update-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, status })
+        });
 
-<h2 class="text-2xl font-bold text-red-600 mb-2">
-${order.code}
-</h2>
-
-<p class="text-gray-500 mb-4">
-${order.time}
-</p>
-
-<p><b>الاسم:</b> ${order.name}</p>
-
-<p><b>التليفون:</b> ${order.phone}</p>
-
-<p><b>العنوان:</b> ${order.address}</p>
-
-<hr class="my-3">
-
-${itemsHTML}
-
-<hr class="my-3">
-
-<p class="text-red-600 font-bold">
-الإجمالي: ${order.total}
-</p>
-
-`;
-
-document.getElementById("orderModal").classList.remove("hidden");
-
+        const el = document.getElementById("status-" + code);
+        if (el) {
+            el.innerText = status;
+            el.className = `font-black text-sm px-3 py-1 rounded-full ${getStatusColor(status)}`;
+        }
+    } catch(err) {
+        alert("❌ فشل تحديث الحالة، تأكد من اتصال السيرفر.");
+    }
 }
 
-function closeOrder(){
+/* =========================
+   3. المودال (نافذة التفاصيل)
+========================= */
 
-document.getElementById("orderModal").classList.add("hidden");
-
-document.getElementById("orderModal").onclick = function(e){
-
-if(e.target.id === "orderModal"){
-
-closeOrder();
-
+function showPopup() {
+    document.getElementById("orderPopup")?.classList.remove("hidden");
 }
 
+function closePopup() {
+    document.getElementById("orderPopup")?.classList.add("hidden");
 }
 
+// جلب بيانات الأوردر وعرضها في البوب أب
+async function openOrder(code) {
+    try {
+        const res = await fetch("http://localhost:3000/track/" + code);
+        const order = await res.json();
+        
+        if(!order || order.error) return alert("الطلب غير موجود");
+
+        let itemsHTML = order.items.map(i => `
+            <div class="flex justify-between border-b border-gray-100 py-3 text-sm">
+                <span class="font-bold text-gray-700">${i.name}</span>
+                <span class="text-red-600 font-bold bg-red-50 px-2 py-1 rounded">x${i.qty || 1}</span>
+            </div>
+        `).join("");
+
+        document.getElementById("orderDetails").innerHTML = `
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-black text-red-600 mb-1">#${order.code}</h2>
+                <p class="text-gray-400 text-sm font-bold">${order.time || ''}</p>
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-xl space-y-2 mb-4 text-sm">
+                <p><i class="fas fa-user text-gray-400 ml-2"></i> <b>الاسم:</b> ${order.name}</p>
+                <p><i class="fas fa-phone text-gray-400 ml-2"></i> <b>الموبايل:</b> ${order.phone}</p>
+                <p><i class="fas fa-map-marker-alt text-gray-400 ml-2"></i> <b>العنوان:</b> ${order.address}</p>
+            </div>
+
+            <div class="mb-4">
+                ${itemsHTML}
+            </div>
+
+            <div class="flex justify-between items-center bg-red-600 text-white p-4 rounded-xl">
+                <span class="font-bold">الإجمالي:</span>
+                <span class="text-xl font-black">${order.total} ج.م</span>
+            </div>
+        `;
+
+        const modal = document.getElementById("orderModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        
+    } catch(err) {
+        alert("مشكلة في جلب تفاصيل الطلب");
+    }
 }
 
-
-function setPreparing(order){
-
-order.status = "جاري التحضير";
-
+function closeOrder() {
+    const modal = document.getElementById("orderModal");
+    if(modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
 }
 
-function setStatus(code,status){
-
-const el = document.getElementById("status-"+code);
-
-if(el){
-el.innerText = status;
-}
-
-}
+// قفل المودال لو ضغطت بره الصندوق
+window.addEventListener('click', (e) => {
+    const modal = document.getElementById("orderModal");
+    if (e.target === modal) closeOrder();
+});

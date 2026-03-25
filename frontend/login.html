@@ -1,73 +1,121 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-<meta charset="UTF-8">
-<title>تسجيل الدخول</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صلصة | تسجيل دخول الإدارة</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="style.css">
-
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .login-card { animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        button:active { transform: scale(0.95); }
+    </style>
 </head>
 
-<body class="bg-gray-50 flex items-center justify-center h-screen">
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
 
-<div class="space-y-4 bg-white p-6 rounded-[2rem] border shadow-xl w-[350px]">
+    <div class="login-card w-full max-w-[400px] bg-white p-8 rounded-[2.5rem] shadow-2xl shadow-gray-200 border border-white relative overflow-hidden">
+        
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-red-50 rounded-full -z-0"></div>
 
-<h3 class="text-xl font-bold text-center">
-تسجيل الدخول
-</h3>
+        <div class="relative z-10">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-black text-red-600 tracking-tighter mb-2">SALSA</h1>
+                <p class="text-gray-400 font-bold text-sm italic">لوحة تحكم المدير</p>
+            </div>
 
-<input type="text" id="username"
-placeholder="Username"
-class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mr-4 mb-1">اسم المستخدم</label>
+                    <input type="text" id="username" 
+                           placeholder="Username" 
+                           class="w-full p-4 rounded-2xl border-2 border-gray-50 bg-gray-50 focus:border-red-600 focus:bg-white outline-none transition-all font-bold">
+                </div>
 
-<input type="password"
-id="password"
-placeholder="Password"
-class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mr-4 mb-1">كلمة المرور</label>
+                    <input type="password" id="password" 
+                           placeholder="••••••••" 
+                           class="w-full p-4 rounded-2xl border-2 border-gray-50 bg-gray-50 focus:border-red-600 focus:bg-white outline-none transition-all font-bold">
+                </div>
 
-<button onclick="login()"
-class="w-full bg-black text-white py-4 rounded-xl font-bold text-lg">
+                <button onclick="login()" 
+                        class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-red-100 transition-all mt-4 flex items-center justify-center gap-2">
+                    <i class="fas fa-lock-open text-sm opacity-50"></i>
+                    دخول للمدير
+                </button>
 
-دخول
+                <p id="error" class="text-red-500 text-center font-bold text-sm hidden animate-pulse mt-2">
+                    ⚠️ بيانات الدخول غير صحيحة
+                </p>
+            </div>
 
-</button>
+            <div class="mt-8 text-center">
+                <button onclick="location.href='index.html'" class="text-gray-400 hover:text-gray-600 text-sm font-bold transition">
+                    ← العودة للموقع الرئيسي
+                </button>
+            </div>
+        </div>
+    </div>
 
-<p id="error"
-class="text-red-600 text-center font-bold hidden">
-غير مصرح لك بالدخول
-</p>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-</div>
+    <script>
+        // تشغيل الدخول عند الضغط على Enter
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
 
-<script>
+        function login() {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+            const errorMsg = document.getElementById("error");
 
-function login(){
+            // بيانات الأدمن (نفس اللي في كودك)
+            const adminUser = "admin";
+            const adminPass = "admin123";
 
-const username = document.getElementById("username").value;
-const password = document.getElementById("password").value;
+            if (user === adminUser && pass === adminPass) {
+                // حفظ الحالة
+                localStorage.setItem("admin", "true");
+                
+                // أنيميشن خفيف قبل التحويل
+                document.body.style.opacity = "0.5";
+                document.body.style.transition = "0.5s";
+                
+                // تحويل لصفحة الأدمن
+                setTimeout(() => {
+                    location.href = "panel/admin-9x21.html";
+                }, 300);
 
-/* بيانات الادمن */
+            } else {
+                // إظهار الخطأ بشكل احترافي
+                errorMsg.classList.remove("hidden");
+                
+                // هزة خفيفة للكارت عند الخطأ (اختياري)
+                const card = document.querySelector('.login-card');
+                card.style.animation = 'none';
+                setTimeout(() => card.style.animation = 'shake 0.3s', 10);
+            }
+        }
+    </script>
 
-const adminUser = "admin";
-const adminPass = "admin123";
-
-if(username === adminUser && password === adminPass){
-
-localStorage.setItem("admin","true");
-
-location.href="panel/admin-9x21.html";
-
-}else{
-
-document.getElementById("error").classList.remove("hidden");
-
-}
-
-}
-
-</script>
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
 
 </body>
 </html>

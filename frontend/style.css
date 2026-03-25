@@ -1,221 +1,159 @@
+/* 1. المتغيرات - عشان تتحكم في الموقع كله من هنا */
+:root {
+    --primary: #e63946;
+    --primary-hover: #c32f3a;
+    --secondary: #457b9d;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --bg-light: #f8fafc;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
 
-body{font-family:'Cairo',sans-serif}
-
-.category-active{
-background:#e63946!important;
-color:white!important
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.6;
 }
 
-.fade-out{
-opacity:0;
-pointer-events:none;
-transition:0.5s
+/* 2. تصنيفات نشطة */
+.category-active {
+    background: var(--primary) !important;
+    color: white !important;
+    box-shadow: var(--shadow-sm);
+    transform: scale(1.05);
 }
 
-
-/* كارت الطلبات في الادمن */
-
-.order-card{
-background:#ffffff;
-border-radius:14px;
-padding:16px;
-box-shadow:0 4px 15px rgba(0,0,0,0.08);
-transition:0.2s;
-cursor:pointer;
-border-left:5px solid #ef4444;
+/* 3. كارت الطلبات - لمسة عصرية */
+.order-card {
+    background: #ffffff;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+    border-right: 5px solid transparent; /* خليها right لو الموقع عربي */
+    border-left: 5px solid var(--primary); 
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.order-card:hover{
-transform:translateY(-3px);
-box-shadow:0 8px 20px rgba(0,0,0,0.12);
+.order-card:hover {
+    transform: translateX(5px); /* حركة بسيطة للجنب تعطي إيحاء بالتفاعل */
+    box-shadow: var(--shadow-md);
+    border-left-width: 8px;
 }
 
-
-/* كود الطلب */
-
-.order-code{
-font-weight:bold;
-color:#ef4444;
-font-size:18px;
+.order-code {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
 }
 
-
-/* حالة الطلب */
-
-.status{
-padding:4px 10px;
-border-radius:20px;
-font-size:12px;
-font-weight:bold;
+/* 4. حالات الطلب - ألوان مريحة للعين */
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.status-new{
-background:#fee2e2;
-color:#b91c1c;
+.status-new { background: #fee2e2; color: #991b1b; }
+.status-cooking { background: #fef3c7; color: #92400e; }
+.status-delivery { background: #dbeafe; color: #1e40af; }
+.status-done { background: #dcfce7; color: #166534; }
+
+/* 5. أزرار الأكشن - تأثير ضغط حقيقي */
+.admin-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
-.status-cooking{
-background:#fef3c7;
-color:#92400e;
+.admin-btn:active {
+    transform: scale(0.95);
 }
 
-.status-delivery{
-background:#dbeafe;
-color:#1e40af;
+.btn-cook { background: var(--warning); }
+.btn-delivery { background: var(--info); }
+.btn-done { background: var(--success); }
+
+/* 6. الـ Pop-up مع تأثير بلر (Blur) للخلفية */
+.order-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px); /* تأثير زجاجي حديث */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
 }
 
-.status-done{
-background:#dcfce7;
-color:#166534;
+.order-popup-content {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-
-/* ازرار الادمن */
-
-.admin-btn{
-padding:6px 12px;
-border-radius:8px;
-font-size:13px;
-color:white;
-border:none;
-cursor:pointer;
-transition:0.2s;
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
 }
 
-.btn-cook{
-background:#f59e0b;
+/* 7. تتبع الطلب (Steppers) */
+.track-box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
 }
 
-.btn-delivery{
-background:#3b82f6;
+.track-step {
+    position: relative;
+    flex: 1;
+    text-align: center;
+    color: var(--text-muted);
 }
 
-.btn-done{
-background:#22c55e;
+.track-step.active {
+    color: var(--primary);
+    font-weight: 700;
 }
 
-.admin-btn:hover{
-opacity:0.85;
+/* 8. تأثير الفلاش للطلبات الجديدة - أنعم */
+.new-order-flash {
+    animation: soft-pulse 1.5s infinite;
 }
 
-
-/* popup الطلب */
-
-.order-popup{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.5);
-display:flex;
-align-items:center;
-justify-content:center;
-z-index:999;
-}
-
-.order-popup-content{
-background:white;
-padding:25px;
-border-radius:16px;
-width:400px;
-max-height:80vh;
-overflow:auto;
-animation:pop 0.3s ease;
-}
-
-@keyframes pop{
-from{
-transform:scale(0.8);
-opacity:0;
-}
-to{
-transform:scale(1);
-opacity:1;
-}
-}
-
-
-/* عداد الطلبات */
-
-.orders-badge{
-background:#ef4444;
-color:white;
-padding:3px 8px;
-border-radius:50px;
-font-size:12px;
-margin-left:6px;
-}
-
-
-/* صوت الطلب */
-
-.new-order-flash{
-animation:flash 0.7s infinite alternate;
-}
-
-@keyframes flash{
-from{background:#fff}
-to{background:#fee2e2}
-}
-
-
-/* تتبع الطلب */
-
-.track-box{
-background:white;
-padding:20px;
-border-radius:16px;
-box-shadow:0 5px 20px rgba(0,0,0,0.1);
-max-width:400px;
-margin:auto;
-}
-
-.track-status{
-display:flex;
-justify-content:space-between;
-margin-top:20px;
-}
-
-.track-step{
-flex:1;
-text-align:center;
-font-size:13px;
-color:#9ca3af;
-}
-
-.track-step.active{
-color:#ef4444;
-font-weight:bold;
-}
-
-@keyframes fadeDown{
-from{
-opacity:0;
-transform:translateY(-20px);
-}
-to{
-opacity:1;
-transform:translateY(0);
-}
-}
-
-.animate-fade{
-animation:fadeDown .3s ease;
-}
-
-@keyframes fade {
-from {
-opacity: 0;
-transform: translateY(-20px);
-}
-to {
-opacity: 1;
-transform: translateY(0);
-}
-}
-
-.animate-fade {
-animation: fade 0.4s ease;
+@keyframes soft-pulse {
+    0% { background-color: #fff; }
+    50% { background-color: #fee2e2; }
+    100% { background-color: #fff; }
 }
