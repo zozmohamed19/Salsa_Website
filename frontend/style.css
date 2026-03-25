@@ -189,3 +189,18 @@ color:#9ca3af;
 color:#ef4444;
 font-weight:bold;
 }
+
+@keyframes fadeDown{
+from{
+opacity:0;
+transform:translateY(-20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.animate-fade{
+animation:fadeDown .3s ease;
+}

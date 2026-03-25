@@ -17,85 +17,16 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
 
 <body class="bg-gray-50">
 
+<!-- SALSA Intro Animation -->
 
-<!-- Welcome Screen -->
+<div id="intro"
+class="fixed inset-0 bg-white flex items-center justify-center z-[9999]">
 
-<div id="welcomeScreen"
-class="fixed inset-0 z-[1000] bg-white flex items-center justify-center p-6 transition-opacity duration-500">
-
-<div class="max-w-md w-full text-center space-y-8">
-
-<h1 class="text-7xl font-black text-red-600 tracking-tighter animate-pulse">
+<h1 class="text-7xl font-black text-red-600 animate-pulse">
 SALSA
 </h1>
 
-<div id="initialOptions" class="space-y-4">
-
-<p class="text-gray-500 text-xl font-bold">
-نورت "صلصة" لخدمات الطعام 🍕
-</p>
-
-<button onclick="openLogin()"
-class="w-full bg-[#ef4444] text-white py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-red-700 transition">
-
-تسجيل دخول
-
-</button>
-
-<button onclick="enterSite('زائر','')"
-class="w-full bg-[#facc15] text-black py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-yellow-500 transition">
-
-اطلب كزائر
-
-</button>
-
 </div>
-
-
-<!-- Login -->
-
-<div id="loginForm"
-class="hidden space-y-4 bg-gray-50 p-6 rounded-[2rem] border-2 border-red-50 shadow-inner">
-
-<h3 class="text-xl font-bold">بيانات العميل</h3>
-
-<input type="text" id="in_name"
-placeholder="الاسم بالكامل"
-class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
-
-<input type="tel" id="in_phone"
-placeholder="رقم الموبايل"
-class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
-
-
-<!-- NEW ADMIN PASSWORD -->
-
-<input type="password"
-id="in_pass"
-placeholder="الباسورد (لو ادمن)"
-class="w-full p-4 rounded-xl border-2 focus:border-red-600 outline-none">
-
-
-<button onclick="submitLogin()"
-class="w-full bg-black text-white py-4 rounded-xl font-bold text-lg">
-
-يلا بينا
-
-</button>
-
-<button onclick="closeLogin()"
-class="text-gray-400 text-sm">
-
-رجوع
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
 
 <!-- MAIN SITE -->
 
@@ -105,29 +36,22 @@ class="text-gray-400 text-sm">
 
 <div class="container mx-auto flex justify-between items-center">
 
-<div class="flex items-center gap-3">
-
 <h1 class="text-3xl font-black text-red-600">
 SALSA
 </h1>
 
-<span id="userNameDisplay"
-class="bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-black border border-red-100 hidden">
-
-</span>
-
-</div>
-
-
 <div class="flex items-center gap-4">
 
-<button onclick="trackOrder()"
+<button onclick="openTrack()"
 class="text-blue-600 font-bold text-sm hover:underline">
 
 <i class="fas fa-search"></i>
 تتبع طلباتي
 
 </button>
+
+<div class="flex items-center gap-3">
+
 
 <button onclick="toggleCart()"
 class="relative bg-red-600 text-white w-12 h-12 rounded-full shadow-lg">
@@ -136,11 +60,16 @@ class="relative bg-red-600 text-white w-12 h-12 rounded-full shadow-lg">
 
 <span id="cart-count"
 class="absolute -top-2 -right-2 bg-yellow-400 text-black text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-white">
-
 0
-
 </span>
 
+</button>
+
+<button onclick="location.href='login.html'"
+class="bg-red-100 text-red-600 px-4 py-2 rounded-xl font-bold hover:bg-red-200">
+
+<i class="fa fa-user"></i>
+تسجيل الدخول
 </button>
 
 </div>
@@ -174,7 +103,7 @@ class="container mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-
 
 </div>
 
-<div id="adminAddProduct" class="p-6 bg-white rounded-xl shadow mt-6">
+<div id="adminAddProduct" class="hidden p-6 bg-white rounded-xl shadow mt-6">
     <h3 class="text-xl font-bold mb-4">إضافة منتج</h3>
 
     <input id="p_name" placeholder="اسم المنتج"
@@ -257,15 +186,27 @@ class="fixed top-0 right-0 w-full md:w-[400px] h-full bg-white shadow-2xl z-[500
 </div>
 
 
-<div class="track-box">
+<!-- Track Order Popup -->
+
+<div id="trackOverlay"
+class="fixed inset-0 hidden items-start justify-center pt-24 bg-black/20 z-[800]">
+
+<div id="trackBox" class="track-box relative animate-fade w-[500px] max-w-[90%] p-6">
+    
+<button onclick="closeTrack()"
+class="absolute top-2 left-2 text-gray-400 hover:text-red-600 text-lg">
+✕
+</button>
+
+<div class="flex gap-2">
 
 <input type="text"
 id="track_code"
 placeholder="اكتب كود الطلب..."
-class="flex-1 p-4 bg-gray-100 rounded-2xl outline-none">
+class="flex-1 p-3 bg-gray-100 rounded-xl outline-none">
 
 <button onclick="trackOrder()"
-class="bg-red-600 text-white px-6 rounded-2xl font-bold">
+class="bg-red-600 text-white px-5 rounded-xl font-bold">
 
 تتبع
 
@@ -274,12 +215,40 @@ class="bg-red-600 text-white px-6 rounded-2xl font-bold">
 </div>
 
 <div id="track_status"
-class="text-center text-lg font-bold text-red-600"></div>
+class="text-center text-lg font-bold text-red-600 mt-3"></div>
 
-<button onclick="addToCart('${item.name}','${item.price}')"
+</div>
+
+</div>
+
+<!-- <button onclick="addToCart('${item.name}','${item.price}')"
 class="bg-red-600 text-white w-10 h-10 rounded-xl shadow-lg">
 +
-</button>
+</button> -->
+
+<script>
+
+window.onload = () => {
+
+setTimeout(()=>{
+
+// اخفاء شاشة الانيميشن
+document.getElementById("intro").style.opacity = "0";
+
+setTimeout(()=>{
+
+document.getElementById("intro").style.display = "none";
+
+// اظهار الموقع
+document.getElementById("mainSite").classList.remove("hidden");
+
+},500);
+
+},1500);
+
+}
+
+</script>
 
 
 <script src="http://localhost:3000/socket.io/socket.io.js"></script>

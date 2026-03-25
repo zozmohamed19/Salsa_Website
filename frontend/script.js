@@ -1,5 +1,23 @@
 const socket = io("http://localhost:3000");
 
+function openTrack(){
+document.getElementById("trackOverlay").classList.remove("hidden");
+}
+
+function closeTrack(){
+document.getElementById("trackOverlay").classList.add("hidden");
+}
+
+const overlay = document.getElementById("trackOverlay");
+
+overlay.addEventListener("click", function(e){
+
+if(e.target === overlay){
+closeTrack();
+}
+
+});
+
 socket.on("newOrder",(order)=>{
 
 const container = document.getElementById("orders");
@@ -383,36 +401,5 @@ document.getElementById("track_status").innerText =
 "حالة الطلب: " + data.status;
 
 });
-
-}
-
-async function trackOrder(){
-
-const code = prompt("اكتب كود الطلب");
-
-if(!code) return;
-
-try{
-
-const res = await fetch("http://localhost:3000/track/"+code);
-
-const order = await res.json();
-
-if(!order){
-alert("الطلب غير موجود");
-return;
-}
-
-alert(
-"حالة الطلب: " + order.status +
-"\nالاسم: " + order.name +
-"\nالمبلغ: " + order.total + " جنيه"
-);
-
-}catch(err){
-
-alert("السيرفر غير متصل");
-
-}
 
 }

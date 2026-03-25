@@ -7,6 +7,13 @@
 
 <title>SALSA Admin</title>
 
+<script>
+if(localStorage.getItem("admin") !== "true"){
+alert("غير مصرح لك بالدخول");
+window.location.href = "../login.html";
+}
+</script>
+
 <script src="https://cdn.tailwindcss.com"></script>
 
 <script src="http://localhost:3000/socket.io/socket.io.js"></script>

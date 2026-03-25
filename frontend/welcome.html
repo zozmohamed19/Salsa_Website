@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<title>Salsa</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center h-screen">
+
+<!-- Welcome Screen -->
+
+<div id="welcomeScreen"
+class="fixed inset-0 z-[1000] bg-white flex items-center justify-center p-6 transition-opacity duration-500">
+
+<div class="max-w-md w-full text-center space-y-8">
+
+<h1 class="text-7xl font-black text-red-600 tracking-tighter animate-pulse">
+SALSA
+</h1>
+
+<div id="initialOptions" class="space-y-4">
+
+<p class="text-gray-500 text-xl font-bold">
+نورت "صلصة" لخدمات الطعام 🍕
+</p>
+
+<button onclick="openLogin()"
+class="w-full bg-[#ef4444] text-white py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-red-700 transition">
+
+تسجيل دخول
+
+</button>
+
+<button onclick="enterSite('زائر','')"
+class="w-full bg-[#facc15] text-black py-4 rounded-2xl font-bold text-xl shadow-lg hover:bg-yellow-500 transition">
+
+اطلب كزائر
+
+</button>
+
+</div>
+
+<script>
+
+function enterGuest(){
+localStorage.setItem("userName","زائر");
+location.href="index.html";
+}
+
+</script>
+
+</body>
+</html>
