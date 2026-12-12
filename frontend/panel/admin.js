@@ -1,5 +1,10 @@
-// اتصال السيرفر والـ Socket
-const socket = io("http://localhost:3000");
+// اتصال السيرفر والـ Socket (أو وضع الديمو من غير سيرفر)
+const API_BASE = (window.SALSA_CONFIG && window.SALSA_CONFIG.apiBase) || "";
+const DEMO_MODE = !API_BASE;
+const socket = (typeof io === "function") ? io(API_BASE) : { on: function() {} };
+
+// مسار الصور في الديمو نسبي لمجلد panel
+const demoImg = (path) => DEMO_MODE ? "../" + path : path;
 
 // تهيئة اللوحة أول ما تفتح
 window.onload = () => {
@@ -20,8 +25,7 @@ function playNotification() {
 
 async function loadProducts() {
     try {
-        const res = await fetch("http://localhost:3000/products");
-        const data = await res.json();
+        const data = DEMO_MODE ? (window.SALSA_DEMO_PRODUCTS || []) : await (await fetch(API_BASE + "/products")).json();
 
         const container = document.getElementById("products");
         if (!container) return;
@@ -29,7 +33,7 @@ async function loadProducts() {
         container.innerHTML = data.map(p => `
             <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
                 <div class="flex items-center gap-4">
-                    <img src="${p.img}" class="w-16 h-16 object-cover rounded-xl border" onerror="this.src='https://via.placeholder.com/64?text=Salsa'">
+                    <img src="${demoImg(p.img)}" class="w-16 h-16 object-cover rounded-xl border" onerror="this.src='../assets/menu/placeholder.svg'">
                     <div>
                         <p class="font-bold text-gray-800 text-lg">${p.name}</p>
                         <p class="text-red-600 font-black">${p.price} <small>ج.م</small></p>
@@ -51,7 +55,14 @@ async function loadProducts() {
     }
 }
 
+// في الديمو مفيش سيرفر يحفظ التعديلات، فبنوضح ده للمستخدم
+function demoLocked() {
+    alert("النسخة التجريبية للعرض بس: إضافة وتعديل وحذف الأصناف محتاجة السيرفر الحقيقي");
+}
+
 async function addProduct() {
+    if (DEMO_MODE) return demoLocked();
+
     const name = document.getElementById("name").value.trim();
     const price = document.getElementById("price").value.trim();
     const img = document.getElementById("img").value.trim();
@@ -65,14 +76,14 @@ async function addProduct() {
     if (isNaN(price)) return alert("⚠️ السعر لازم يكون رقم");
 
     try {
-        const res = await fetch("http://localhost:3000/products");
+        const res = await fetch(API_BASE + "/products");
         const products = await res.json();
         
         if (products.find(p => p.name.toLowerCase() === name.toLowerCase())) {
             return alert("⚠️ المنتج ده موجود قبل كدة");
         }
 
-        await fetch("http://localhost:3000/add-product", {
+        await fetch(API_BASE + "/add-product", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, price: Number(price), cat, img })
@@ -92,9 +103,10 @@ async function addProduct() {
 }
 
 async function deleteProduct(name) {
+    if (DEMO_MODE) return demoLocked();
     if(!confirm(`متأكد إنك عايز تحذف "${name}"؟`)) return;
     try {
-        await fetch("http://localhost:3000/delete-product/" + name, { method: "DELETE" });
+        await fetch(API_BASE + "/delete-product/" + encodeURIComponent(name), { method: "DELETE" });
         loadProducts();
     } catch(err) {
         alert("❌ فشل الحذف");
@@ -102,6 +114,7 @@ async function deleteProduct(name) {
 }
 
 async function editProduct(name) {
+    if (DEMO_MODE) return demoLocked();
     const newName = prompt("اسم المنتج الجديد:", name);
     if (!newName) return;
     const newPrice = prompt("السعر الجديد:");
@@ -110,7 +123,7 @@ async function editProduct(name) {
     const newImg = prompt("رابط الصورة الجديد:");
 
     try {
-        await fetch("http://localhost:3000/update-product/" + name, {
+        await fetch(API_BASE + "/update-product/" + encodeURIComponent(name), {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name: newName, price: Number(newPrice), cat: newCat, img: newImg })
@@ -139,8 +152,7 @@ function toggleNewCategory() {
 
 async function loadOrders() {
     try {
-        const res = await fetch("http://localhost:3000/orders");
-        const data = await res.json();
+        const data = DEMO_MODE ? Object.values(window.SalsaDemoOrders.all()) : await (await fetch(API_BASE + "/orders")).json();
         
         const container = document.getElementById("orders");
         if(container) container.innerHTML = ""; // تفريغ القديم
@@ -233,11 +245,15 @@ socket.on("newOrder", (order) => {
 // إرسال تحديث الحالة للسيرفر
 async function updateStatus(code, status) {
     try {
-        await fetch("http://localhost:3000/update-status", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code, status })
-        });
+        if (DEMO_MODE) {
+            window.SalsaDemoOrders.setStatus(code, status);
+        } else {
+            await fetch(API_BASE + "/update-status", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code, status })
+            });
+        }
 
         const el = document.getElementById("status-" + code);
         if (el) {
@@ -264,8 +280,7 @@ function closePopup() {
 // جلب بيانات الأوردر وعرضها في البوب أب
 async function openOrder(code) {
     try {
-        const res = await fetch("http://localhost:3000/track/" + code);
-        const order = await res.json();
+        const order = DEMO_MODE ? window.SalsaDemoOrders.find(code) : await (await fetch(API_BASE + "/track/" + encodeURIComponent(code))).json();
         
         if(!order || order.error) return alert("الطلب غير موجود");
 
